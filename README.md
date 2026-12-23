@@ -51,7 +51,7 @@ pip install paho-mqtt
 
 4. Download the project
 
-git clone https://github.com/jogiesp/android-termux-battery-mqtt
+git clone https://github.com/jogiesp/android-termux-battery-mqtt 
 cd termux-battery-mqtt
 
 ⚙️ Configuration
@@ -291,7 +291,7 @@ pip install paho-mqtt
 
 4. Projekt herunterladen
 
-git clone https://github.com/jogiesp/android-termux-battery-mqtt
+git clone https://github.com/jogiesp/android-termux-battery-mqtt 
 cd termux-battery-mqtt
 
 ⚙️ Konfiguration
