@@ -9,7 +9,7 @@ Ideal for integration with ioBroker, Home Assistant and other MQTT-based home au
 - Continuous monitoring: Publishes battery information every 30 seconds.
 - MQTT integration: Compatible with ioBroker, Home Assistant and other MQTT systems.
 - Battery information: Battery level, temperature, health, charging status and current consumption.
-- Power monitoring: Calculates battery power consumption in watts.
+- Power monitoring: Calculates battery power in watts.
 - Average measurements: Calculates average current and power over a 10-minute measurement window.
 - Battery cycle count: Reads the battery cycle count when supported by the Android device.
 - Temperature monitoring: Reads CPU and charger temperatures using Android thermal zones (device-dependent).
@@ -29,19 +29,25 @@ Ideal for integration with ioBroker, Home Assistant and other MQTT-based home au
 
 🛠️ Installation
 
-1. Update Termux and install required packages
+1. Install Termux
+
+Install Termux directly from the Google Play Store.
+
+2. Install Termux:API
+
+Install the Termux:API Android app from the Google Play Store as well.
+
+Both applications are required to access Android battery information.
+
+3. Update Termux and install required packages
+
+Open Termux and execute:
 
 pkg update && pkg upgrade
 pkg install python tmux git termux-api
 pip install paho-mqtt
 
-2. Install Termux:API
-
-Install the Termux:API Android app.
-
-The Termux:API app and the corresponding Termux package are both required to access Android battery information.
-
-3. Download the project
+4. Download the project
 
 Clone the repository:
 
@@ -98,7 +104,9 @@ The thermal zone names are device-dependent and may need to be adjusted for othe
 
 Start the monitoring script
 
-python battery_monitor.py
+The example below assumes that the script is named "pocmqtt.py".
+
+python pocmqtt.py
 
 The script reads battery information every 30 seconds and publishes the available values via MQTT.
 
@@ -116,7 +124,7 @@ tmux attach-session -t battery_monitor
 
 3. Start the script:
 
-python battery_monitor.py
+python pocmqtt.py
 
 4. Detach from the session without stopping the script:
 
@@ -153,9 +161,6 @@ mqtt:
       unit_of_measurement: "W"
       device_class: power
 
-    - name: "Android Battery Cycle Count"
-      state_topic: "android_device/battery_cycle"
-
     - name: "Android Battery Average Current"
       state_topic: "android_device/battery_current_avg_mA"
       unit_of_measurement: "mA"
@@ -164,6 +169,18 @@ mqtt:
       state_topic: "android_device/battery_power_avg_W"
       unit_of_measurement: "W"
       device_class: power
+
+    - name: "Android Battery Cycle Count"
+      state_topic: "android_device/battery_cycle"
+
+    - name: "Android Battery Health"
+      state_topic: "android_device/battery_health"
+
+    - name: "Android Battery Status"
+      state_topic: "android_device/battery_status"
+
+    - name: "Android Battery Plugged"
+      state_topic: "android_device/battery_plugged"
 
     - name: "Android CPU Temperature"
       state_topic: "android_device/cpu_temperature"
@@ -208,14 +225,14 @@ Step-by-step instructions
 - Battery information is retrieved using "termux-battery-status".
 - Current and power values depend on the information provided by the Android device.
 - Average current is calculated from changes in the battery charge counter.
-- Negative current values indicate battery discharge; positive values indicate charging.
+- Negative current values indicate battery discharge; positive values indicate battery charging.
 - Battery cycle count is only available on devices that expose this information through Termux:API.
 - CPU and charger temperature monitoring depends on the available Android thermal zones.
 - Termux Wake-Lock helps prevent CPU sleep but does not guarantee uninterrupted operation. Android battery optimization settings may also need adjustment.
 
 📄 License
 
-This project is open source. See the repository license for details.
+This project is open source. License information can be added in a separate LICENSE file.
 
 ---
 
@@ -252,19 +269,27 @@ Ideal zur Integration in ioBroker, Home Assistant und andere MQTT-basierte Smart
 
 🛠️ Installation
 
-1. Termux aktualisieren und Pakete installieren
+1. Termux installieren
+
+Installiere Termux direkt über den Google Play Store.
+
+2. Termux:API installieren
+
+Installiere zusätzlich die Android-App Termux:API ebenfalls über den Google Play Store.
+
+Beide Anwendungen werden benötigt, um auf die Akkuinformationen des Android-Geräts zugreifen zu können.
+
+3. Termux aktualisieren und benötigte Pakete installieren
+
+Öffne Termux und führe folgende Befehle aus:
 
 pkg update && pkg upgrade
 pkg install python tmux git termux-api
 pip install paho-mqtt
 
-2. Termux:API installieren
+4. Projekt herunterladen
 
-Installiere zusätzlich die Android-App Termux:API.
-
-Die Termux:API-App und das entsprechende Termux-Paket werden beide benötigt, um auf die Android-Akkudaten zugreifen zu können.
-
-3. Projekt herunterladen
+Lade das Repository herunter:
 
 git clone https://github.com/jogiesp/termux-battery-mqtt
 cd termux-battery-mqtt
@@ -317,7 +342,9 @@ Die Namen der Thermal-Zonen sind geräteabhängig und müssen gegebenenfalls ang
 
 Skript starten
 
-python battery_monitor.py
+Das folgende Beispiel geht davon aus, dass die Python-Datei "pocmqtt.py" heißt.
+
+python pocmqtt.py
 
 Das Skript liest alle 30 Sekunden die Akkuinformationen aus und überträgt die verfügbaren Werte per MQTT.
 
@@ -335,7 +362,7 @@ tmux attach-session -t battery_monitor
 
 3. Skript starten:
 
-python battery_monitor.py
+python pocmqtt.py
 
 4. Sitzung verlassen, ohne das Skript zu beenden:
 
@@ -349,18 +376,35 @@ tmux attach-session -t battery_monitor
 
 Home Assistant
 
-Die MQTT-Sensoren können in der "configuration.yaml" eingerichtet werden. Die entsprechenden YAML-Beispiele findest du in der englischen Dokumentation oben.
+Die MQTT-Sensoren können mit den YAML-Beispielen aus der englischen Dokumentation oben in der "configuration.yaml" eingerichtet werden.
+
+Passe dabei den Topic-Präfix an deinen Gerätenamen an.
 
 ioBroker
 
 ioBroker kann die MQTT-Daten über den MQTT-Adapter empfangen.
 
-1. MQTT-Adapter installieren.
-2. Eine MQTT-Client/Subscriber-Instanz konfigurieren.
-3. IP-Adresse und Port des MQTT-Brokers eintragen.
-4. Sobald das Skript Daten sendet, stehen die MQTT-Datenpunkte im Objektbaum zur Verfügung.
+Schritt-für-Schritt-Anleitung
 
-Die Daten können anschließend in VIS, JavaScript, Blockly oder anderen Automatisierungen verwendet werden.
+1. MQTT-Adapter installieren:
+   
+   Öffne in ioBroker den Bereich Adapter und installiere den MQTT-Adapter.
+
+2. Adapter-Instanz konfigurieren:
+   
+   Erstelle oder konfiguriere eine MQTT-Client/Subscriber-Instanz.
+   
+   Trage die IP-Adresse und den Port deines MQTT-Brokers ein.
+
+3. MQTT-Daten empfangen:
+   
+   Sobald der Adapter läuft und das Python-Skript Daten sendet, werden die entsprechenden MQTT-Datenpunkte in ioBroker verfügbar.
+   
+   Du findest sie im Objektbaum unter dem MQTT-Adapter, beispielsweise "mqtt.0".
+
+4. Datenpunkte verwenden:
+   
+   Die empfangenen Werte können in VIS-Dashboards, JavaScript-Skripten, Blockly oder anderen Automatisierungen verwendet werden.
 
 🔋 Hinweise
 
@@ -374,4 +418,4 @@ Die Daten können anschließend in VIS, JavaScript, Blockly oder anderen Automat
 
 📄 Lizenz
 
-Dieses Projekt ist Open Source. Weitere Informationen stehen in der Lizenzdatei des Repositorys.
+Dieses Projekt ist Open Source. Lizenzinformationen können in einer separaten LICENSE-Datei ergänzt werden.
