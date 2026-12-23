@@ -1,5 +1,7 @@
 Termux MQTT Battery Monitor
 
+Language / Sprache: 🇬🇧 English | 🇩🇪 "Deutsch" (#deutsche-version)
+
 A lightweight Python-based battery monitoring solution for Android devices running Termux. It collects battery information and publishes the data via MQTT to a local or remote broker.
 
 Ideal for integration with ioBroker, Home Assistant and other MQTT-based home automation systems.
@@ -49,8 +51,6 @@ pip install paho-mqtt
 
 4. Download the project
 
-Clone the repository:
-
 git clone https://github.com/jogiesp/termux-battery-mqtt
 cd termux-battery-mqtt
 
@@ -69,8 +69,6 @@ Replace "YOUR_MQTT_BROKER_IP" with the IP address of your MQTT broker.
 The "topic_prefix" defines the MQTT topic hierarchy. For example, use "tablet", "phone" or another device name.
 
 Measurement settings
-
-The averaging parameters can be adjusted:
 
 AVG_WINDOW_S = 600
 AVG_MIN_AGE_S = 300
@@ -236,7 +234,11 @@ This project is open source. License information can be added in a separate LICE
 
 ---
 
-Deutsche Version
+<a id="deutsche-version"></a>
+
+Deutsche Version 🇩🇪
+
+"⬆️ Back to English / Zurück zur englischen Version" (#termux-mqtt-battery-monitor)
 
 Termux MQTT Akku-Monitor
 
@@ -288,8 +290,6 @@ pkg install python tmux git termux-api
 pip install paho-mqtt
 
 4. Projekt herunterladen
-
-Lade das Repository herunter:
 
 git clone https://github.com/jogiesp/termux-battery-mqtt
 cd termux-battery-mqtt
