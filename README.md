@@ -1,6 +1,6 @@
-Termux MQTT Battery Monitor
+# Termux MQTT Battery Monitor
 
-Language / Sprache: 🇬🇧 English | 🇩🇪 "Deutsch" #deutsche-version
+**Language / Sprache:** [🇬🇧 English](#termux-mqtt-battery-monitor) | [🇩🇪 Deutsch](#deutsche-version)
 
 A lightweight Python-based battery monitoring solution for Android devices running Termux. It collects battery information and publishes the data via MQTT to a local or remote broker.
 
@@ -235,11 +235,13 @@ This project is open source. License information can be added in a separate LICE
 
 ---
 
+---
+
 <a id="deutsche-version"></a>
 
-Deutsche Version 🇩🇪
+## Deutsche Version 🇩🇪
 
-"⬆️ Back to English / Zurück zur englischen Version" (#termux-mqtt-battery-monitor)
+[⬆️ Back to English / Zurück zur englischen Version](#termux-mqtt-battery-monitor)
 
 Termux MQTT Akku-Monitor
 
