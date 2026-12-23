@@ -1,156 +1,377 @@
-# Termux MQTT Battery Monitor
+Termux MQTT Battery Monitor
 
-Ein schlankes Python-Skript für Android-Geräte, das über Termux läuft und kontinuierlich Batterieinformationen (Ladezustand, Temperatur, Stromverbrauch) via MQTT an einen Broker sendet. Ideal für die Integration in Home-Assistant oder andere IoT-Systeme.
+A lightweight Python-based battery monitoring solution for Android devices running Termux. It collects battery information and publishes the data via MQTT to a local or remote broker.
 
-## 📱 Funktionen
+Ideal for integration with ioBroker, Home Assistant and other MQTT-based home automation systems.
 
-- **Kontinuierliche Überwachung**: Sendet alle 30 Sekunden aktuelle Batteriedaten
-- **MQTT-Integration**: Kompatibel mit Home Assistant und anderen MQTT-basierten Systemen
-- **Umfassende Daten**: Batteriestand, Temperatur, Ladestatus, Gesundheit und Stromverbrauch
-- **Hintergrund-Ausführung**: Läuft dauerhaft über tmux-Sessions
-- **Ressourcenschonend**: Minimaler Einfluss auf die Geräteleistung
+📱 Features
 
-## 📋 Voraussetzungen
+- Continuous monitoring: Publishes battery information every 30 seconds.
+- MQTT integration: Compatible with ioBroker, Home Assistant and other MQTT systems.
+- Battery information: Battery level, temperature, health, charging status and current consumption.
+- Power monitoring: Calculates battery power consumption in watts.
+- Average measurements: Calculates average current and power over a 10-minute measurement window.
+- Battery cycle count: Reads the battery cycle count when supported by the Android device.
+- Temperature monitoring: Reads CPU and charger temperatures using Android thermal zones (device-dependent).
+- Wake-Lock support: Uses Termux Wake-Lock to help prevent the CPU from sleeping.
+- Background operation: Can run in a persistent tmux session.
+- Lightweight: Designed for continuous operation with minimal resource usage.
 
-- **Android-Gerät**
-- **Termux** - Terminal-Emulator für Android
-- **MQTT-Broker** - lokal oder remote verfügbar
-- **Netzwerkverbindung** - WLAN oder mobile Daten
+📋 Requirements
 
-## 🛠️ Installation
+- Android device
+- Termux
+- Termux:API app
+- Python 3
+- Paho MQTT Python library
+- MQTT broker (local or remote)
+- Network connection (Wi-Fi or mobile data)
 
-### 1. Termux aktualisieren und Pakete installieren
+🛠️ Installation
 
-Führe in der Termux-Konsole die folgenden Befehle aus, um die erforderlichen Pakete zu installieren:
+1. Update Termux and install required packages
 
-```bash
 pkg update && pkg upgrade
-pkg install python tmux git
+pkg install python tmux git termux-api
 pip install paho-mqtt
 
-2. Termux-API App installieren
+2. Install Termux:API
 
-Installiere zusätzlich die Termux:API App aus dem F-Droid Store, um auf die Batteriedaten zugreifen zu können.
+Install the Termux:API Android app.
+
+The Termux:API app and the corresponding Termux package are both required to access Android battery information.
+
+3. Download the project
+
+Clone the repository:
+
+git clone https://github.com/jogiesp/termux-battery-mqtt
+cd termux-battery-mqtt
+
+⚙️ Configuration
+
+MQTT broker settings
+
+Open the Python script and adjust the MQTT configuration:
+
+broker = 'YOUR_MQTT_BROKER_IP'
+port = 1883
+topic_prefix = 'android_device'
+
+Replace "YOUR_MQTT_BROKER_IP" with the IP address of your MQTT broker.
+
+The "topic_prefix" defines the MQTT topic hierarchy. For example, use "tablet", "phone" or another device name.
+
+Measurement settings
+
+The averaging parameters can be adjusted:
+
+AVG_WINDOW_S = 600
+AVG_MIN_AGE_S = 300
+
+- "AVG_WINDOW_S": Measurement window (default: 10 minutes).
+- "AVG_MIN_AGE_S": Minimum measurement time before publishing average values (default: 5 minutes).
+
+📡 MQTT Topics
+
+The script publishes the following information:
+
+MQTT Topic| Description
+"android_device/battery_level"| Battery level (%)
+"android_device/battery_temperature"| Battery temperature (°C)
+"android_device/battery_health"| Battery health
+"android_device/battery_plugged"| Charging connection
+"android_device/battery_status"| Charging status
+"android_device/battery_current_mA"| Current (mA)
+"android_device/battery_power_W"| Power (W)
+"android_device/battery_current_avg_mA"| Average current (mA)
+"android_device/battery_power_avg_W"| Average power (W)
+"android_device/battery_cycle"| Battery cycle count
+"android_device/cpu_temperature"| CPU temperature (°C)
+"android_device/charger_temperature"| Charger temperature (°C)
+
+Note: Average values are published after sufficient measurement data has been collected. Battery cycle count and thermal sensor values are only published when supported by the device.
+
+The thermal zone names are device-dependent and may need to be adjusted for other Android devices.
+
+🚀 Usage
+
+Start the monitoring script
+
+python battery_monitor.py
+
+The script reads battery information every 30 seconds and publishes the available values via MQTT.
+
+Background operation with tmux
+
+To keep the script running after closing the terminal session, you can use tmux.
+
+1. Create a new tmux session:
+
+tmux new-session -d -s battery_monitor
+
+2. Attach to the session:
+
+tmux attach-session -t battery_monitor
+
+3. Start the script:
+
+python battery_monitor.py
+
+4. Detach from the session without stopping the script:
+
+Press "CTRL + B", followed by "D".
+
+To reconnect later:
+
+tmux attach-session -t battery_monitor
+
+🏠 Integrations
+
+Home Assistant
+
+Add the following MQTT sensors to your "configuration.yaml":
+
+mqtt:
+  sensor:
+    - name: "Android Battery Level"
+      state_topic: "android_device/battery_level"
+      unit_of_measurement: "%"
+      device_class: battery
+
+    - name: "Android Battery Temperature"
+      state_topic: "android_device/battery_temperature"
+      unit_of_measurement: "°C"
+      device_class: temperature
+
+    - name: "Android Battery Current"
+      state_topic: "android_device/battery_current_mA"
+      unit_of_measurement: "mA"
+
+    - name: "Android Battery Power"
+      state_topic: "android_device/battery_power_W"
+      unit_of_measurement: "W"
+      device_class: power
+
+    - name: "Android Battery Cycle Count"
+      state_topic: "android_device/battery_cycle"
+
+    - name: "Android Battery Average Current"
+      state_topic: "android_device/battery_current_avg_mA"
+      unit_of_measurement: "mA"
+
+    - name: "Android Battery Average Power"
+      state_topic: "android_device/battery_power_avg_W"
+      unit_of_measurement: "W"
+      device_class: power
+
+    - name: "Android CPU Temperature"
+      state_topic: "android_device/cpu_temperature"
+      unit_of_measurement: "°C"
+      device_class: temperature
+
+    - name: "Android Charger Temperature"
+      state_topic: "android_device/charger_temperature"
+      unit_of_measurement: "°C"
+      device_class: temperature
+
+Adjust the topic prefix if you use a different device name.
+
+ioBroker Integration
+
+ioBroker can receive the MQTT data using its MQTT adapter.
+
+Step-by-step instructions
+
+1. Install the MQTT adapter:
+   
+   Open the Adapter section in ioBroker and install the MQTT adapter.
+
+2. Configure the adapter instance:
+   
+   Create or configure an MQTT client/subscriber instance.
+   
+   Enter the IP address and port of your MQTT broker.
+
+3. Receive MQTT data:
+   
+   Once the adapter is running and the Python script publishes data, the corresponding MQTT datapoints become available in ioBroker.
+   
+   You can find them in the Objects section under the MQTT adapter namespace, for example "mqtt.0".
+
+4. Use the datapoints:
+   
+   The received values can be used in VIS dashboards, JavaScript scripts, Blockly or automation routines.
+
+🔋 Notes
+
+- Battery information is retrieved using "termux-battery-status".
+- Current and power values depend on the information provided by the Android device.
+- Average current is calculated from changes in the battery charge counter.
+- Negative current values indicate battery discharge; positive values indicate charging.
+- Battery cycle count is only available on devices that expose this information through Termux:API.
+- CPU and charger temperature monitoring depends on the available Android thermal zones.
+- Termux Wake-Lock helps prevent CPU sleep but does not guarantee uninterrupted operation. Android battery optimization settings may also need adjustment.
+
+📄 License
+
+This project is open source. See the repository license for details.
+
+---
+
+Deutsche Version
+
+Termux MQTT Akku-Monitor
+
+Eine schlanke Python-basierte Lösung zur Akkuüberwachung von Android-Geräten mit Termux. Das Skript sammelt Akkuinformationen und überträgt diese regelmäßig per MQTT an einen lokalen oder entfernten Broker.
+
+Ideal zur Integration in ioBroker, Home Assistant und andere MQTT-basierte Smart-Home-Systeme.
+
+📱 Funktionen
+
+- Kontinuierliche Überwachung: Überträgt alle 30 Sekunden aktuelle Akkudaten.
+- MQTT-Integration: Kompatibel mit ioBroker, Home Assistant und anderen MQTT-Systemen.
+- Umfassende Akkuinformationen: Akkustand, Temperatur, Gesundheit, Ladestatus und Stromverbrauch.
+- Leistungsüberwachung: Berechnet die aktuelle Akkuleistung in Watt.
+- Durchschnittswerte: Berechnet den durchschnittlichen Strom und die Leistung über ein 10-Minuten-Zeitfenster.
+- Ladezyklen: Liest die Anzahl der Akku-Ladezyklen aus, sofern das Android-Gerät diese Information bereitstellt.
+- Temperaturüberwachung: Liest CPU- und Laderegler-Temperaturen über Android-Thermal-Zonen aus (geräteabhängig).
+- Wake-Lock: Verwendet Termux Wake-Lock, um zu verhindern, dass die CPU in den Ruhezustand wechselt.
+- Hintergrundbetrieb: Kann dauerhaft in einer tmux-Sitzung laufen.
+- Ressourcenschonend: Für den dauerhaften Betrieb mit möglichst geringem Ressourcenverbrauch ausgelegt.
+
+📋 Voraussetzungen
+
+- Android-Gerät
+- Termux
+- Termux:API-App
+- Python 3
+- Paho MQTT Python-Bibliothek
+- MQTT-Broker (lokal oder extern)
+- Netzwerkverbindung (WLAN oder mobile Daten)
+
+🛠️ Installation
+
+1. Termux aktualisieren und Pakete installieren
+
+pkg update && pkg upgrade
+pkg install python tmux git termux-api
+pip install paho-mqtt
+
+2. Termux:API installieren
+
+Installiere zusätzlich die Android-App Termux:API.
+
+Die Termux:API-App und das entsprechende Termux-Paket werden beide benötigt, um auf die Android-Akkudaten zugreifen zu können.
 
 3. Projekt herunterladen
-
-Klone das Repository auf dein Gerät oder erstelle die Datei manuell:
-Bash
 
 git clone https://github.com/jogiesp/termux-battery-mqtt
 cd termux-battery-mqtt
 
 ⚙️ Konfiguration
 
-MQTT-Broker einrichten
+MQTT-Broker einstellen
 
-Passe die Broker-Einstellungen im Skript battery_monitor.py an:
-Python
+Passe die MQTT-Einstellungen im Python-Skript an:
 
-broker = '192.16x.1xx.xx'  # IP-Adresse deines MQTT-Brokers
-port = 1883                # Standard MQTT-Port
+broker = 'DEINE_MQTT_BROKER_IP'
+port = 1883
+topic_prefix = 'android_device'
 
-MQTT-Topics
+Ersetze "DEINE_MQTT_BROKER_IP" durch die IP-Adresse deines MQTT-Brokers.
 
-# MQTT-basierter Akku-Monitor
+Mit "topic_prefix" legst du den MQTT-Pfad fest, beispielsweise "tablet", "handy" oder einen anderen Gerätenamen.
 
-## Überblick
+Einstellungen für Durchschnittswerte
 
-Dieses Skript ist für die Überwachung von Akku-Informationen konzipiert und sendet diese Daten an einen MQTT-Broker. Die gesammelten Daten umfassen den Ladestand, die Temperatur, den Zustand, den Ladezustand (ob angeschlossen), den Status und den Stromverbrauch in Milliampere (mA).
+AVG_WINDOW_S = 600
+AVG_MIN_AGE_S = 300
 
-### MQTT-Topics
+- "AVG_WINDOW_S": Messzeitraum (Standard: 10 Minuten).
+- "AVG_MIN_AGE_S": Mindestmessdauer vor der Übertragung von Durchschnittswerten (Standard: 5 Minuten).
 
-Das Skript veröffentlicht Daten auf den folgenden MQTT-Topics. Der erste Teil des Topic-Pfads, z. B. `tablet`,
-kann direkt im Skript an deine Bedürfnisse angepasst werden, um es beispielsweise für ein Handy (`handy`) oder ein Android-Gerät (`android`) zu verwenden.
+📡 MQTT-Datenpunkte
 
-* `tablet/battery_level`
-* `tablet/battery_temperature`
-* `tablet/battery_health`
-* `tablet/battery_plugged`
-* `tablet/battery_status`
-* `tablet/battery_current_mA`
+Das Skript veröffentlicht folgende Informationen:
 
----
+MQTT-Topic| Beschreibung
+"android_device/battery_level"| Akkustand (%)
+"android_device/battery_temperature"| Akku-Temperatur (°C)
+"android_device/battery_health"| Akku-Gesundheit
+"android_device/battery_plugged"| Ladeverbindung
+"android_device/battery_status"| Ladestatus
+"android_device/battery_current_mA"| Strom (mA)
+"android_device/battery_power_W"| Leistung (W)
+"android_device/battery_current_avg_mA"| Durchschnittsstrom (mA)
+"android_device/battery_power_avg_W"| Durchschnittsleistung (W)
+"android_device/battery_cycle"| Anzahl der Ladezyklen
+"android_device/cpu_temperature"| CPU-Temperatur (°C)
+"android_device/charger_temperature"| Laderegler-Temperatur (°C)
 
-## 🚀 Verwendung
+Hinweis: Durchschnittswerte werden erst nach ausreichender Messdauer übertragen. Ladezyklen und Thermal-Sensorwerte werden nur veröffentlicht, wenn das Gerät die entsprechenden Daten bereitstellt.
 
-### Hintergrund-Ausführung mit `tmux`
+Die Namen der Thermal-Zonen sind geräteabhängig und müssen gegebenenfalls angepasst werden.
 
-Um sicherzustellen, dass das Skript auch nach dem Beenden deiner Terminal-Sitzung weiterläuft,
-ist die Verwendung von `tmux` eine hervorragende Methode.
+🚀 Verwendung
 
-1.  **Neue `tmux`-Session erstellen:**
-    ```bash
-    tmux new-session -d -s battery_monitor
-    ```
+Skript starten
 
-2.  **In die Session wechseln und das Skript starten:**
-    ```bash
-    tmux attach-session -t battery_monitor
-    python battery_monitor.py
-    ```
+python battery_monitor.py
 
-3.  **Die Session verlassen (das Skript läuft weiter):**
-    Drücke `Strg + B`, gefolgt von `D`.
+Das Skript liest alle 30 Sekunden die Akkuinformationen aus und überträgt die verfügbaren Werte per MQTT.
 
----
+Hintergrundbetrieb mit tmux
 
-## 🏠 Integrationen
+Mit tmux kann das Skript auch nach dem Schließen des Terminals weiterlaufen.
 
-### Home Assistant
+1. Neue tmux-Sitzung erstellen:
 
-Du kannst die Akku-Daten ganz einfach in Home Assistant integrieren,
-indem du die folgenden Sensoren zu deiner `configuration.yaml`
-Datei hinzufügst.
+tmux new-session -d -s battery_monitor
 
-```yaml
-mqtt:
-  sensor:
-    - name: "Tablet Battery Level"
-      state_topic: "tablet/battery_level"
-      unit_of_measurement: "%"
-      device_class: battery
-      
-    - name: "Tablet Battery Temperature"
-      state_topic: "tablet/battery_temperature"
-      unit_of_measurement: "°C"
-      device_class: temperature
-      
-    - name: "Tablet Battery Current"
-      state_topic: "tablet/battery_current_mA"
-      unit_of_measurement: "mA"
-      icon: "mdi:current-dc"
-      
-    - name: "Tablet Battery Status"
-      state_topic: "tablet/battery_status"
-      icon: "mdi:battery-charging"
-      
-    - name: "Tablet Battery Health"
-      state_topic: "tablet/battery_health"
-      icon: "mdi:battery-heart"
-      
-    - name: "Tablet Battery Plugged"
-      state_topic: "tablet/battery_plugged"
-      icon: "mdi:power-plug"
+2. Sitzung öffnen:
 
-🏠 ioBroker-Integration
+tmux attach-session -t battery_monitor
 
-ioBroker verwendet eine grafische Benutzeroberfläche zur Konfiguration, daher gibt es hier keine
-Code-Blöcke zum Kopieren, wie sie bei Home Assistant verwendet werden. Stattdessen musst du den
-MQTT-Adapter in ioBroker konfigurieren, um die Daten zu empfangen.
+3. Skript starten:
 
-Schritt-für-Schritt-Anleitung
+python battery_monitor.py
 
-    MQTT-Adapter installieren:
-    Navigiere in ioBroker zum Reiter "Adapter" und suche nach dem MQTT-Adapter. Klicke auf die
-    Schaltfläche,um ihn zu installieren.
+4. Sitzung verlassen, ohne das Skript zu beenden:
 
-    Adapter-Instanz konfigurieren:
-    Sobald die Installation abgeschlossen ist, klicke auf die Schaltfläche "Neue Instanz hinzufügen".
-    Wähle in den Einstellungen "Client/subscriber" und gib die IP-Adresse und den Port deines
-    MQTT-Brokers an, den du auch in deinem Python-Skript nutzt.
+"STRG + B" drücken, anschließend "D".
 
-    Datenpunkte anzeigen:
-    Sobald der Adapter läuft und das Skript Daten sendet, erstellt ioBroker automatisch Datenpunkte
-    unter dem Objektbaum mqtt.0. Du kannst die Datenpunkte dann unter dem Reiter "Objekte" finden und
-    in Visualisierungen, Skripten oder Automatisierungen verwenden.
+Später kannst du die Sitzung wieder öffnen:
+
+tmux attach-session -t battery_monitor
+
+🏠 Integration
+
+Home Assistant
+
+Die MQTT-Sensoren können in der "configuration.yaml" eingerichtet werden. Die entsprechenden YAML-Beispiele findest du in der englischen Dokumentation oben.
+
+ioBroker
+
+ioBroker kann die MQTT-Daten über den MQTT-Adapter empfangen.
+
+1. MQTT-Adapter installieren.
+2. Eine MQTT-Client/Subscriber-Instanz konfigurieren.
+3. IP-Adresse und Port des MQTT-Brokers eintragen.
+4. Sobald das Skript Daten sendet, stehen die MQTT-Datenpunkte im Objektbaum zur Verfügung.
+
+Die Daten können anschließend in VIS, JavaScript, Blockly oder anderen Automatisierungen verwendet werden.
+
+🔋 Hinweise
+
+- Die Akkuinformationen werden über "termux-battery-status" ausgelesen.
+- Strom- und Leistungswerte hängen von den Angaben des Android-Geräts ab.
+- Der Durchschnittsstrom wird anhand der Veränderung des Akku-Ladungszählers berechnet.
+- Negative Stromwerte bedeuten Entladung, positive Stromwerte bedeuten Laden.
+- Die Ladezyklen werden nur angezeigt, wenn das Gerät diese Information über Termux:API bereitstellt.
+- Die CPU- und Laderegler-Temperaturen hängen von den verfügbaren Thermal-Zonen ab.
+- Termux Wake-Lock hilft, den Ruhezustand der CPU zu verhindern, garantiert aber keinen unterbrechungsfreien Betrieb. Gegebenenfalls müssen zusätzlich die Android-Energiespareinstellungen angepasst werden.
+
+📄 Lizenz
+
+Dieses Projekt ist Open Source. Weitere Informationen stehen in der Lizenzdatei des Repositorys.
